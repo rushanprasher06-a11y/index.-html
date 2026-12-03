@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Veda Motion | Crisis Priority Matrix</title>
+<style>
+:root{
+  --bg:#eef1f4;--panel:#ffffff;--ink:#14213d;--mut:#5b6b85;--line:#d5dce6;
+  --p1:#d62839;--p2:#e08a00;--p3:#2f6fdb;--p4:#2a9d6a;--accent:#14213d;
+  color-scheme:light;
+}
+@media(prefers-color-scheme:dark){
+  :root{--bg:#0f1624;--panel:#17213a;--ink:#e8edf6;--mut:#93a3c0;--line:#2a3856;--accent:#e8edf6;color-scheme:dark}
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;background:var(--bg);color:var(--ink);line-height:1.45}
+header{background:var(--accent);color:var(--bg);padding:22px 28px;display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:10px}
+header h1{margin:0;font-size:24px;letter-spacing:-.01em}
+header p{margin:2px 0 0;font-size:13px;opacity:.75}
+main{max-width:1320px;margin:0 auto;padding:22px 28px 48px;display:grid;gap:18px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:16px}
+.kpi{border-left:5px solid var(--accent)}
+.kpi.k1{border-left-color:var(--p1)}.kpi.k3{border-left-color:var(--p3)}
+.kpi small{color:var(--mut);font-size:12px}
+.kpi b{display:block;font-size:28px;line-height:1.15}
+.grid{display:grid;grid-template-columns:1.5fr 1fr;gap:18px}
+@media(max-width:920px){.grid{grid-template-columns:1fr}main{padding:16px}}
+h2{margin:0 0 12px;font-size:16px}
+label{font-size:12px;color:var(--mut);display:block;margin-bottom:3px}
+input,select,button{font:inherit;font-size:14px;width:100%;padding:8px 10px;border-radius:5px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid var(--p3);outline-offset:1px}
+button{cursor:pointer;font-weight:600;background:var(--accent);color:var(--bg);border:0}
+button.sec{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.form{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.full{grid-column:1/-1}
+.stack{display:grid;gap:18px;align-content:start}
+svg{width:100%;height:auto;display:block}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--mut);margin-top:10px}
+.dot{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.tbl{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px;min-width:760px}
+th,td{padding:9px 8px;text-align:left;border-bottom:1px solid var(--line)}
+th{color:var(--mut);font-weight:600;font-size:13px}
+.pill{display:inline-block;padding:2px 10px;border-radius:99px;font-size:12px;font-weight:700;color:#fff}
+.x{width:auto;background:none;color:var(--mut);border:0;padding:2px 8px;font-size:16px}
+.note{font-size:13px;color:var(--mut);margin:10px 0 0}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Crisis Priority Matrix</h1>
+    <p>Veda Motion Systems · Halahala Round 3 · Team 06</p>
+  </div>
+  <p>Orders ranked by customer importance (x) and delay days (y)</p>
+</header>
+<main>
+  <div class="kpis" id="kpis"></div>
+
+  <div class="grid">
+    <section class="card">
+      <h2>Priority matrix</h2>
+      <svg id="chart" viewBox="0 0 640 440" role="img" aria-label="Priority matrix of customer orders"></svg>
+      <div class="legend">
+        <span><i class="dot" style="background:var(--p1)"></i>P1 Protect now</span>
+        <span><i class="dot" style="background:var(--p2)"></i>P2 Keep on track</span>
+        <span><i class="dot" style="background:var(--p3)"></i>P3 Renegotiate + incentive</span>
+        <span><i class="dot" style="background:var(--p4)"></i>P4 Standard slot</span>
+      </div>
+      <p class="note">Bubble size shows the number of pieces. Hover a bubble for details.</p>
+    </section>
+
+    <div class="stack">
+      <section class="card">
+        <h2>Add or update an order</h2>
+        <div class="form">
+          <div><label for="cid">Customer ID</label><input id="cid" placeholder="C-107"></div>
+          <div><label for="cname">Customer name</label><input id="cname" placeholder="Name"></div>
+          <div><label for="tier">Tier</label>
+            <select id="tier"><option>Premium</option><option>Key</option><option selected>Standard</option></select></div>
+          <div><label for="qty">Pieces at risk</label><input id="qty" type="number" min="0" value="100"></div>
+          <div><label for="imp">Importance (1 to 10)</label><input id="imp" type="number" min="1" max="10" value="5"></div>
+          <div><label for="dly">Delay days</label><input id="dly" type="number" min="0" max="30" value="3"></div>
+          <div class="full"><button id="add">Add order</button></div>
+        </div>
+        <p class="note">Using an existing customer ID updates that order.</p>
+      </section>
+
+      <section class="card">
+        <h2>Matrix settings</h2>
+        <div class="form">
+          <div><label for="ti">High importance from</label><input id="ti" type="number" min="1" max="10" value="6"></div>
+          <div><label for="td">Severe delay from (days)</label><input id="td" type="number" min="1" max="30" value="5"></div>
+          <div class="full"><label for="disc">Future bulk-order discount for P3 customers (%)</label><input id="disc" type="number" min="0" max="20" value="5"></div>
+          <div><button class="sec" id="csv">Export CSV</button></div>
+          <div><button class="sec" id="reset">Reset demo data</button></div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <section class="card tbl">
+    <h2>Order register</h2>
+    <table>
+      <thead><tr><th>Customer ID</th><th>Name</th><th>Tier</th><th>Importance</th><th>Delay (days)</th><th>Pieces</th><th>Priority</th><th>Action</th><th><span class="sr">Remove</span></th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </section>
+</main>
+
+<script>
+var DEMO=[
+ {id:"C-101",name:"Premium EV OEM",tier:"Premium",imp:10,dly:6,qty:420},
+ {id:"C-102",name:"Southern Auto Co",tier:"Key",imp:8,dly:2,qty:300},
+ {id:"C-103",name:"Pune Mobility",tier:"Key",imp:7,dly:7,qty:250},
+ {id:"C-104",name:"Regional Fleet Ltd",tier:"Standard",imp:4,dly:8,qty:200},
+ {id:"C-105",name:"Gujarat Tractors",tier:"Standard",imp:3,dly:3,qty:155},
+ {id:"C-106",name:"Spares Distributor",tier:"Standard",imp:2,dly:9,qty:200}
+];
+var data=[],KEY="veda_matrix_v1";
+try{data=JSON.parse(localStorage.getItem(KEY)||"null")||DEMO.slice()}catch(e){data=DEMO.slice()}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){}}
+function $(i){return document.getElementById(i)}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+var COL={P1:"#d62839",P2:"#e08a00",P3:"#2f6fdb",P4:"#2a9d6a"};
+function cls(o){
+  var hi=o.imp>=+$("ti").value, late=o.dly>=+$("td").value, d=$("disc").value;
+  if(hi&&late)return{p:"P1",c:COL.P1,a:"Protect now: dedicated stock and power, call the customer today"};
+  if(hi)return{p:"P2",c:COL.P2,a:"Keep on schedule, no change"};
+  if(late)return{p:"P3",c:COL.P3,a:"Renegotiate date + "+d+"% off next bulk order"};
+  return{p:"P4",c:COL.P4,a:"Standard slot, notify of date"};
+}
+function kpi(a,b,c){return '<div class="card kpi '+(c||"")+'"><small>'+a+'</small><b>'+b+'</b></div>'}
+function render(){
+  var tot=0,p1=0,p3=0;
+  data.forEach(function(o){tot+=+o.qty;var k=cls(o).p;if(k=="P1")p1+=+o.qty;if(k=="P3")p3+=+o.qty});
+  $("kpis").innerHTML=kpi("Orders at risk",data.length)+kpi("Pieces at risk",tot)+
+    kpi("Share of 1,525 baseline",(tot/1525*100).toFixed(0)+"%")+kpi("P1 pieces (protect)",p1,"k1")+kpi("P3 pieces (incentive)",p3,"k3");
+  $("rows").innerHTML=data.map(function(o,i){
+    var c=cls(o);
+    return '<tr><td>'+esc(o.id)+'</td><td>'+esc(o.name)+'</td><td>'+esc(o.tier)+'</td><td>'+o.imp+'</td><td>'+o.dly+'</td><td>'+o.qty+
+      '</td><td><span class="pill" style="background:'+c.c+'">'+c.p+'</span></td><td>'+c.a+
+      '</td><td><button class="x" data-i="'+i+'" aria-label="Remove '+esc(o.id)+'">&times;</button></td></tr>';
+  }).join("");
+  draw();save();
+}
+function draw(){
+  var css=getComputedStyle(document.documentElement);
+  var ink=css.getPropertyValue("--ink").trim(),mut=css.getPropertyValue("--mut").trim(),
+      panel=css.getPropertyValue("--bg").trim(),line=css.getPropertyValue("--line").trim();
+  var W=640,H=440,L=56,R=16,T=16,B=48,pw=W-L-R,ph=H-T-B;
+  var maxY=Math.max(15,Math.max.apply(null,data.map(function(o){return +o.dly}).concat([0]))+2);
+  function X(v){return L+(v-0.5)/10*pw}
+  function Y(v){return T+ph-v/maxY*ph}
+  var ti=+$("ti").value,td=+$("td").value,xs=X(ti-0.5),ys=Y(td);
+  var s='<rect x="'+L+'" y="'+T+'" width="'+pw+'" height="'+ph+'" fill="'+panel+'" stroke="'+line+'"/>';
+  s+='<rect x="'+xs+'" y="'+T+'" width="'+(L+pw-xs)+'" height="'+(ys-T)+'" fill="'+COL.P1+'" opacity=".14"/>';
+  s+='<rect x="'+xs+'" y="'+ys+'" width="'+(L+pw-xs)+'" height="'+(T+ph-ys)+'" fill="'+COL.P2+'" opacity=".12"/>';
+  s+='<rect x="'+L+'" y="'+T+'" width="'+(xs-L)+'" height="'+(ys-T)+'" fill="'+COL.P3+'" opacity=".14"/>';
+  s+='<rect x="'+L+'" y="'+ys+'" width="'+(xs-L)+'" height="'+(T+ph-ys)+'" fill="'+COL.P4+'" opacity=".10"/>';
+  s+='<line x1="'+xs+'" x2="'+xs+'" y1="'+T+'" y2="'+(T+ph)+'" stroke="'+mut+'" stroke-dasharray="5"/>';
+  s+='<line x1="'+L+'" x2="'+(L+pw)+'" y1="'+ys+'" y2="'+ys+'" stroke="'+mut+'" stroke-dasharray="5"/>';
+  s+='<text x="'+(L+pw-8)+'" y="'+(T+20)+'" text-anchor="end" fill="'+COL.P1+'" font-size="14" font-weight="700">P1 Protect now</text>';
+  s+='<text x="'+(L+pw-8)+'" y="'+(T+ph-10)+'" text-anchor="end" fill="'+COL.P2+'" font-size="14" font-weight="700">P2 Keep on track</text>';
+  s+='<text x="'+(L+8)+'" y="'+(T+20)+'" fill="'+COL.P3+'" font-size="14" font-weight="700">P3 Renegotiate</text>';
+  s+='<text x="'+(L+8)+'" y="'+(T+ph-10)+'" fill="'+COL.P4+'" font-size="14" font-weight="700">P4 Standard</text>';
+  for(var i=1;i<=10;i++)s+='<text x="'+X(i)+'" y="'+(T+ph+18)+'" text-anchor="middle" fill="'+mut+'" font-size="11">'+i+'</text>';
+  var step=Math.ceil(maxY/6);
+  for(var j=0;j<=maxY;j+=step)s+='<text x="'+(L-8)+'" y="'+(Y(j)+4)+'" text-anchor="end" fill="'+mut+'" font-size="11">'+j+'</text>';
+  s+='<text x="'+(L+pw/2)+'" y="'+(H-6)+'" text-anchor="middle" fill="'+ink+'" font-size="12">Customer importance (1 to 10)</text>';
+  s+='<text transform="translate(14 '+(T+ph/2)+') rotate(-90)" text-anchor="middle" fill="'+ink+'" font-size="12">Delay days</text>';
+  data.forEach(function(o){
+    var c=cls(o),r=7+Math.sqrt(+o.qty)/2.2;
+    s+='<circle cx="'+X(+o.imp)+'" cy="'+Y(+o.dly)+'" r="'+r+'" fill="'+c.c+'" fill-opacity=".8" stroke="#fff" stroke-width="1.4"><title>'+esc(o.id+" | "+o.name+" | "+o.qty+" pcs")+'</title></circle>';
+    s+='<text x="'+X(+o.imp)+'" y="'+(Y(+o.dly)-r-4)+'" text-anchor="middle" fill="'+ink+'" font-size="11">'+esc(o.id)+'</text>';
+  });
+  $("chart").innerHTML=s;
+}
+$("add").onclick=function(){
+  var id=$("cid").value.trim();
+  if(!id){alert("Enter a customer ID first.");return}
+  var o={id:id,name:$("cname").value.trim()||"-",tier:$("tier").value,
+    imp:Math.min(10,Math.max(1,+$("imp").value)),dly:Math.max(0,+$("dly").value),qty:Math.max(0,+$("qty").value)};
+  var ix=data.findIndex(function(d){return d.id===id});
+  if(ix>-1)data[ix]=o;else data.push(o);
+  render();
+};
+$("rows").onclick=function(e){var i=e.target.getAttribute("data-i");if(i!==null){data.splice(+i,1);render()}};
+["ti","td","disc"].forEach(function(i){$(i).oninput=render});
+$("reset").onclick=function(){data=DEMO.slice();render()};
+$("csv").onclick=function(){
+  var r=[["Customer ID","Name","Tier","Importance","Delay days","Pieces","Priority","Action"]];
+  data.forEach(function(o){var c=cls(o);r.push([o.id,o.name,o.tier,o.imp,o.dly,o.qty,c.p,c.a])});
+  var t=r.map(function(x){return x.map(function(v){return '"'+String(v).replace(/"/g,'""')+'"'}).join(",")}).join("\n");
+  var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([t],{type:"text/csv"}));a.download="priority_matrix.csv";a.click();
+};
+render();
+</script>
+</body>
+</html>
